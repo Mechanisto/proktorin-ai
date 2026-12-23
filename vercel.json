@@ -1,0 +1,49 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "ai-inference-service": {
+      "root": "apps/ai-inference-service",
+      "framework": "fastapi",
+      "entrypoint": "main.py",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "api-server",
+          "format": "url",
+          "env": "API_SERVER_URL"
+        }
+      ]
+    },
+    "api-server": {
+      "root": "apps/api-server",
+      "framework": "fastapi",
+      "entrypoint": "src/main.py"
+    },
+    "web-client": {
+      "root": "apps/web-client",
+      "framework": "nextjs"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/ws/inference/(.*)",
+      "destination": { "service": "ai-inference-service" }
+    },
+    {
+      "source": "/ai/(.*)",
+      "destination": { "service": "ai-inference-service" }
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": { "service": "api-server" }
+    },
+    {
+      "source": "/ws/(.*)",
+      "destination": { "service": "api-server" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "service": "web-client" }
+    }
+  ]
+}
